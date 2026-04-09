@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Quiz - EduNova</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .quiz-container {
+            max-width: 800px;
+            margin: 3rem auto;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--danger-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(239, 35, 60, 0.1);
+            border-radius: 8px;
+        }
+
+        .question-card {
+            margin-bottom: 2rem;
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: var(--card-bg);
+        }
+
+        .option-label:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .option-label input {
+            margin-right: 1rem;
+            accent-color: var(--primary-color);
+            transform: scale(1.2);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-color) 0%, var(--border-color) 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .score-circle::before {
+            content: "";
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: var(--card-bg);
+            border-radius: 50%;
+        }
+
+        .score-text {
+            position: relative;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container flex justify-between align-center" style="height: 100%;">
+            <a href="index.html" class="nav-brand">
+                <i class="fa-solid fa-graduation-cap"></i> EduNova
+            </a>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="course.html" class="nav-link">Courses</a></li>
+                <li class="auth-only"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+                <li class="auth-only"><a href="#" class="nav-link logout-btn">Logout</a></li>
+                <li>
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container quiz-container animate-fade-in">
+        <div class="quiz-header">
+            <div>
+                <h1 id="quizTitle">Course Assessment</h1>
+                <p style="color: var(--text-light);">Answer all questions before time runs out.</p>
+            </div>
+            <div class="timer" id="timerDisplay">
+                <i class="fa-solid fa-stopwatch"></i> <span>05:00</span>
+            </div>
+        </div>
+
+        <form id="quizForm">
+            <div id="questionsContainer">
+                <!-- populated by js -->
+            </div>
+
+            <div style="text-align: right; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary btn-lg"
+                    style="padding: 1rem 3rem; font-size: 1.1rem;">Submit Assessment</button>
+            </div>
+        </form>
+    </main>
+
+    <!-- Result Modal -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal animate-fade-in">
+            <h2 style="margin-bottom: 1.5rem;">Assessment Complete!</h2>
+
+            <div class="score-circle" id="scoreCircle">
+                <span class="score-text" id="scoreText">0%</span>
+            </div>
+
+            <p style="color: var(--text-light); margin-bottom: 2rem;" id="scoreMessage">You passed the assessment!</p>
+
+            <a href="dashboard.html" class="btn btn-primary" style="width: 100%;">Return to Dashboard</a>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth(true);
+
+            const mockQuestions = [
+                {
+                    id: 1,
+                    question: "What does HTML stand for?",
+                    options: ["Hyper Text Markup Language", "Hyperlinks and Text Markup Language", "Home Tool Markup Language"],
+                    answer: 0
+                },
+                {
+                    id: 2,
+                    question: "Choose the correct HTML element for the largest heading:",
+                    options: ["<h6>", "<h1>", "<heading>", "<head>"],
+                    answer: 1
+                },
+                {
+                    id: 3,
+                    question: "What does CSS stand for?",
+                    options: ["Creative Style Sheets", "Computer Style Sheets", "Cascading Style Sheets", "Colorful Style Sheets"],
+                    answer: 2
+                },
+                {
+                    id: 4,
+                    question: "Which of the following is correct about JavaScript?",
+                    options: ["JavaScript is an Object-Oriented language", "JavaScript is Assembly-language", "JavaScript is an Object-Based language"],
+                    answer: 2
+                },
+                {
+                    id: 5,
+                    question: "How do you write 'Hello World' in an alert box?",
+                    options: ["msgBox('Hello World');", "alertBox('Hello World');", "alert('Hello World');", "msg('Hello World');"],
+                    answer: 2
+                }
+            ];
+
+            const container = document.getElementById('questionsContainer');
+            const form = document.getElementById('quizForm');
+
+            // Render Questions
+            mockQuestions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'card question-card';
+
+                let optionsHtml = '';
+                q.options.forEach((opt, optIdx) => {
+                    optionsHtml += `
+            <label class="option-label">
+              <input type="radio" name="q${q.id}" value="${optIdx}" required>
+              ${opt}
+            </label>
+          `;
+                });
+
+                div.innerHTML = `
+          <div class="card-body">
+            <h3 class="question-title">${index + 1}. ${q.question}</h3>
+            <div class="options-list">
+              ${optionsHtml}
+            </div>
+          </div>
+        `;
+                container.appendChild(div);
+            });
+
+            // Timer Logic
+            let timeLeft = 300; // 5 mins in seconds
+            const timerDisplay = document.getElementById('timerDisplay').querySelector('span');
+            let timerInterval;
+
+            function updateTimer() {
+                const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+                const s = (timeLeft % 60).toString().padStart(2, '0');
+                timerDisplay.textContent = `${m}:${s}`;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                }
+                timeLeft--;
+            }
+            timerInterval = setInterval(updateTimer, 1000);
+            updateTimer();
+
+            // Submit Logic
+            function submitQuiz() {
+                clearInterval(timerInterval);
+                const formData = new FormData(form);
+                let score = 0;
+
+                mockQuestions.forEach(q => {
+                    const selected = formData.get(`q${q.id}`);
+                    if (selected !== null && parseInt(selected) === q.answer) {
+                        score++;
+                    }
+                });
+
+                const percent = Math.round((score / mockQuestions.length) * 100);
+                showResult(percent, score, mockQuestions.length);
+            }
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitQuiz();
+            });
+
+            // Result Modal
+            function showResult(percent, correct, total) {
+                const modal = document.getElementById('resultModal');
+                const circle = document.getElementById('scoreCircle');
+                const textArea = document.getElementById('scoreText');
+                const msg = document.getElementById('scoreMessage');
+
+                modal.style.display = 'flex';
+
+                // animate score
+                let currentP = 0;
+                const interval = setInterval(() => {
+                    if (currentP >= percent) {
+                        clearInterval(interval);
+                        currentP = percent;
+                    }
+                    circle.style.background = `conic-gradient(var(--primary-color) ${currentP}%, var(--border-color) 0)`;
+                    textArea.textContent = `${currentP}%`;
+                    currentP++;
+                }, 15);
+
+                if (percent >= 70) {
+                    msg.textContent = `Great job! You answered ${correct} out of ${total} correctly.`;
+                } else {
+                    msg.textContent = `Keep practicing. You answered ${correct} out of ${total} correctly.`;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

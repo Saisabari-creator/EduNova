@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduNova - Modern E-Learning Platform</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+  
+  <style>
+    /* specific styles for landing page */
+    .hero {
+      padding: 6rem 0;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(67, 97, 238, 0.1) 0%, rgba(76, 201, 240, 0.1) 100%);
+    }
+    .hero h1 {
+      font-size: 3.5rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+    .hero p {
+      font-size: 1.25rem;
+      color: var(--text-light);
+      margin-bottom: 2.5rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero-btn-group {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+    
+    .features {
+      padding: 5rem 0;
+    }
+    .section-title {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+    }
+    .feature-card {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+    }
+    .feature-icon {
+      font-size: 3rem;
+      color: var(--primary-color);
+      margin-bottom: 1.5rem;
+    }
+    
+    .testimonials {
+      background-color: var(--card-bg);
+      padding: 5rem 0;
+    }
+    .testimonial-card {
+      padding: 2rem;
+      border: 1px solid var(--border-color);
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .user-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    
+    footer {
+      background-color: var(--bg-color);
+      padding: 3rem 0;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      color: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container flex justify-between align-center" style="height: 100%;">
+      <a href="index.html" class="nav-brand">
+        <i class="fa-solid fa-graduation-cap"></i> EduNova
+      </a>
+      
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="course.html" class="nav-link">Courses</a></li>
+        
+        <!-- Guest Links -->
+        <li class="guest-only"><a href="login.html" class="nav-link">Login</a></li>
+        <li class="guest-only"><a href="signup.html" class="btn btn-primary" style="padding: 0.5rem 1rem;">Sign Up</a></li>
+        
+        <!-- Auth Links -->
+        <li class="auth-only" style="display: none;"><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+        <li class="auth-only" style="display: none;"><a href="#" class="nav-link logout-btn">Logout</a></li>
+        
+        <li>
+          <button id="themeToggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container animate-fade-in">
+      <h1>Unlock Your Potential with EduNova</h1>
+      <p>Join thousands of learners and master new skills from top instructors worldwide. Start your learning journey today.</p>
+      <div class="hero-btn-group">
+        <a href="course.html" class="btn btn-primary">Browse Courses</a>
+        <a href="signup.html" class="btn btn-outline guest-only">Join for Free</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="container">
+      <h2 class="section-title">Why Choose Us</h2>
+      <div class="grid grid-3">
+        <div class="card feature-card">
+          <i class="fa-solid fa-laptop-code feature-icon"></i>
+          <h3>High-Quality Courses</h3>
+          <p>Learn from industry experts with real-world experience and comprehensive curriculum.</p>
+        </div>
+        <div class="card feature-card">
+          <i class="fa-solid fa-clock feature-icon"></i>
+          <h3>Learn at Your Pace</h3>
+          <p>Lifetime access to courses allows you to learn anytime, anywhere, on any device.</p>
+        </div>
+        <div class="card feature-card">
+          <i class="fa-solid fa-certificate feature-icon"></i>
+          <h3>Earn Certificates</h3>
+          <p>Get recognized for your hard work with verifiable certificates upon completion.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials">
+    <div class="container">
+      <h2 class="section-title">What Our Students Say</h2>
+      <div class="grid grid-2">
+        <div class="card testimonial-card">
+          <p>"EduNova completely transformed my career. The Web Development bootcamp is incredibly detailed and well-structured. I landed my first frontend job within 3 months of completing it!"</p>
+          <div class="user-info">
+            <img src="https://i.pravatar.cc/150?u=1" alt="User" class="user-avatar">
+            <div>
+              <h4 style="margin: 0;">Sarah Jenkins</h4>
+              <small style="color: var(--text-light);">Frontend Developer</small>
+            </div>
+          </div>
+        </div>
+        <div class="card testimonial-card">
+          <p>"The UI/UX course was a game changer for me. I finally understand the principles of good design. The platform is super easy to use and tracking progress is fantastic."</p>
+          <div class="user-info">
+            <img src="https://i.pravatar.cc/150?u=2" alt="User" class="user-avatar">
+            <div>
+              <h4 style="margin: 0;">Michael Chen</h4>
+              <small style="color: var(--text-light);">Product Designer</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-graduation-cap"></i> EduNova</h3>
+      <p>&copy; 2026 EduNova Platform. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

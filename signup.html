@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - EduNova</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .auth-container {
+            min-height: calc(100vh - var(--nav-height));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-header h2 {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .error-msg {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .password-req {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container flex justify-between align-center" style="height: 100%;">
+            <a href="index.html" class="nav-brand">
+                <i class="fa-solid fa-graduation-cap"></i> EduNova
+            </a>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="course.html" class="nav-link">Courses</a></li>
+                <li class="guest-only"><a href="login.html" class="nav-link">Login</a></li>
+                <li>
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Signup Form -->
+    <div class="auth-container">
+        <div class="card auth-card animate-fade-in">
+            <div class="auth-header">
+                <h2>Join EduNova</h2>
+                <p style="color: var(--text-light);">Create an account to unlock all courses.</p>
+            </div>
+
+            <form id="signupForm">
+                <div class="form-group">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input type="text" id="name" class="form-control" required placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" class="form-control" required placeholder="you@example.com">
+                    <div id="emailError" class="error-msg">Email already exists.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-control" required placeholder="Create a password">
+                    <div class="password-req">Must be at least 6 characters long.</div>
+                    <div id="passwordError" class="error-msg">Password must be at least 6 characters.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 1.5rem;">
+                Already have an account? <a href="login.html">Log in</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // If user is already logged in, redirect to dashboard
+            checkAuth(false);
+
+            const signupForm = document.getElementById('signupForm');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+
+            signupForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                emailError.style.display = 'none';
+                passwordError.style.display = 'none';
+
+                const name = document.getElementById('name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+
+                if (password.length < 6) {
+                    passwordError.style.display = 'block';
+                    return;
+                }
+
+                const users = getStorage('users') || [];
+
+                // Check if user already exists
+                const userExists = users.some(u => u.email === email);
+                if (userExists) {
+                    emailError.style.display = 'block';
+                    return;
+                }
+
+                // Create new user
+                const newUser = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password,
+                    role: 'student'
+                };
+
+                users.push(newUser);
+                setStorage('users', users);
+
+                // Initialize user progress and notes optionally here, or lazily in dashboard
+                if (!getStorage(`enrollments_${newUser.id}`)) {
+                    setStorage(`enrollments_${newUser.id}`, []);
+                }
+
+                // Auto login
+                setStorage('currentUser', { id: newUser.id, name: newUser.name, email: newUser.email, role: newUser.role });
+                window.location.href = 'dashboard.html';
+            });
+        });
+    </script>
+</body>
+
+</html>

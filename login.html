@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - EduNova</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .auth-container {
+            min-height: calc(100vh - var(--nav-height));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-header h2 {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        .error-msg {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container flex justify-between align-center" style="height: 100%;">
+            <a href="index.html" class="nav-brand">
+                <i class="fa-solid fa-graduation-cap"></i> EduNova
+            </a>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="course.html" class="nav-link">Courses</a></li>
+                <li class="guest-only"><a href="signup.html" class="btn btn-primary" style="padding: 0.5rem 1rem;">Sign
+                        Up</a></li>
+                <li>
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Login Form -->
+    <div class="auth-container">
+        <div class="card auth-card animate-fade-in">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p style="color: var(--text-light);">Log in to continue your learning journey.</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input type="email" id="email" class="form-control" required placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input type="password" id="password" class="form-control" required
+                        placeholder="Enter your password">
+                    <div id="loginError" class="error-msg">Invalid email or password.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 1.5rem;">
+                Don't have an account? <a href="signup.html">Sign up</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // If user is already logged in, redirect to dashboard
+            checkAuth(false);
+
+            const loginForm = document.getElementById('loginForm');
+            const loginError = document.getElementById('loginError');
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                const users = getStorage('users') || [];
+                const user = users.find(u => u.email === email && u.password === password);
+
+                if (user) {
+                    // Login success
+                    setStorage('currentUser', { id: user.id, name: user.name, email: user.email, role: user.role || 'student' });
+                    window.location.href = 'dashboard.html';
+                } else {
+                    // Admin quick login for testing
+                    if (email === 'admin@edunova.com' && password === 'admin123') {
+                        setStorage('currentUser', { id: 0, name: 'Admin', email: 'admin@edunova.com', role: 'admin' });
+                        window.location.href = 'admin.html';
+                        return;
+                    }
+                    loginError.style.display = 'block';
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

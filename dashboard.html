@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EduNova</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .dashboard-header {
+            padding: 3rem 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Course Card Specifics for Dashboard */
+        .course-card img {
+            height: 150px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .progress-container {
+            margin-top: 1rem;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--success-color);
+            transition: width 0.5s ease;
+        }
+
+        /* Notes Section */
+        .notes-card {
+            position: sticky;
+            top: 100px;
+        }
+
+        .note-list {
+            margin-top: 1.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .note-item {
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .note-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .note-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .note-actions {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .note-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .note-action-btn:hover {
+            color: var(--danger-color);
+        }
+
+        .edit-btn:hover {
+            color: var(--primary-color);
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container flex justify-between align-center" style="height: 100%;">
+            <a href="index.html" class="nav-brand">
+                <i class="fa-solid fa-graduation-cap"></i> EduNova
+            </a>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="course.html" class="nav-link">Courses</a></li>
+                <li class="auth-only"><a href="dashboard.html" class="nav-link"
+                        style="color: var(--primary-color);">Dashboard</a></li>
+                <li class="auth-only"><a href="#" class="nav-link logout-btn">Logout</a></li>
+                <li>
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <header class="dashboard-header animate-fade-in">
+        <div class="container">
+            <h1 id="welcomeUser">Welcome back, Student!</h1>
+            <p style="color: var(--text-light);">Track your progress and manage your notes.</p>
+        </div>
+    </header>
+
+    <div class="container dashboard-grid">
+        <!-- Enrolled Courses -->
+        <div class="courses-section animate-fade-in" style="animation-delay: 0.1s;">
+            <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-book-open"></i> My Courses</h2>
+            <div id="enrolledCoursesGrid" class="grid grid-2">
+                <!-- populated by js -->
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <aside class="notes-section animate-fade-in" style="animation-delay: 0.2s;">
+            <div class="card notes-card">
+                <div class="card-body">
+                    <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-sticky-note"></i> My Notes</h2>
+
+                    <form id="noteForm">
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <textarea id="noteInput" class="form-control" rows="3" placeholder="Write a note..."
+                                required></textarea>
+                        </div>
+                        <button type="submit" id="saveNoteBtn" class="btn btn-primary" style="width: 100%;">Add
+                            Note</button>
+                    </form>
+
+                    <div id="notesList" class="note-list">
+                        <!-- populated by js -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Must be logged in
+            checkAuth(true);
+
+            const user = getCurrentUser();
+            if (user) {
+                document.getElementById('welcomeUser').textContent = `Welcome back, ${user.name}!`;
+            }
+
+            const userId = user.id;
+
+            // Load Enrollments
+            const enrollmentsKey = `enrollments_${userId}`;
+            let enrollments = getStorage(enrollmentsKey) || [];
+            const allCourses = getStorage('courses') || [];
+            const enrolledGrid = document.getElementById('enrolledCoursesGrid');
+
+            function renderCourses() {
+                enrolledGrid.innerHTML = '';
+                if (enrollments.length === 0) {
+                    enrolledGrid.innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <i class="fa-solid fa-folder-open"></i>
+              <h3>No Courses Enrolled</h3>
+              <p style="color: var(--text-light); margin-bottom: 1.5rem;">You haven't enrolled in any courses yet.</p>
+              <a href="course.html" class="btn btn-primary">Explore Courses</a>
+            </div>
+          `;
+                    return;
+                }
+
+                enrollments.forEach(enrollId => {
+                    const course = allCourses.find(c => c.id === enrollId);
+                    if (!course) return;
+
+                    // calculate progress (mock data - storing progress per course per user)
+                    const progKey = `progress_${userId}_${course.id}`;
+                    const progressData = getStorage(progKey) || { completedLessons: [] };
+                    const percent = course.lessons.length > 0
+                        ? Math.round((progressData.completedLessons.length / course.lessons.length) * 100)
+                        : 0;
+
+                    const card = document.createElement('div');
+                    card.className = 'card course-card';
+                    card.innerHTML = `
+            <img src="${course.image}" alt="${course.title}">
+            <div class="card-body">
+              <span style="font-size: 0.8rem; color: var(--primary-color); font-weight: 600;">${course.category}</span>
+              <h3 style="font-size: 1.2rem; margin: 0.5rem 0;">${course.title}</h3>
+              
+              <div class="progress-container">
+                <div class="flex justify-between" style="font-size: 0.85rem; color: var(--text-light);">
+                  <span>Progress</span>
+                  <span>${percent}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" style="width: ${percent}%;"></div>
+                </div>
+              </div>
+              
+              <a href="course.html?id=${course.id}" class="btn btn-outline" style="width: 100%; margin-top: 1.5rem; padding: 0.5rem;">Continue Course</a>
+            </div>
+          `;
+                    enrolledGrid.appendChild(card);
+                });
+            }
+
+
+            // --- Notes Logic ---
+            const notesKey = `notes_${userId}`;
+            let notes = getStorage(notesKey) || [];
+            const notesList = document.getElementById('notesList');
+            const noteForm = document.getElementById('noteForm');
+            const noteInput = document.getElementById('noteInput');
+            let editingId = null;
+
+            function renderNotes() {
+                notesList.innerHTML = '';
+                if (notes.length === 0) {
+                    notesList.innerHTML = `<p style="text-align: center; color: var(--text-light); padding: 1rem;">No notes added yet.</p>`;
+                    return;
+                }
+
+                // Sort descending by date
+                const sortedNotes = [...notes].sort((a, b) => b.date - a.date);
+
+                sortedNotes.forEach(note => {
+                    const div = document.createElement('div');
+                    div.className = 'note-item';
+
+                    const d = new Date(note.date);
+                    const dateStr = `${d.toLocaleDateString()} at ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+                    div.innerHTML = `
+            <span class="note-date">${dateStr}</span>
+            <p>${note.text}</p>
+            <div class="note-actions">
+              <button class="note-action-btn edit-btn" data-id="${note.id}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button class="note-action-btn del-btn" data-id="${note.id}" title="Delete"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          `;
+                    notesList.appendChild(div);
+                });
+
+                // Attach listeners
+                document.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', editNote));
+                document.querySelectorAll('.del-btn').forEach(btn => btn.addEventListener('click', deleteNote));
+            }
+
+            noteForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = noteInput.value.trim();
+                if (!text) return;
+
+                if (editingId) {
+                    const idx = notes.findIndex(n => n.id === editingId);
+                    if (idx !== -1) notes[idx].text = text;
+                    editingId = null;
+                    document.getElementById('saveNoteBtn').textContent = 'Add Note';
+                } else {
+                    notes.push({ id: Date.now(), text, date: Date.now() });
+                }
+
+                setStorage(notesKey, notes);
+                noteInput.value = '';
+                renderNotes();
+            });
+
+            function editNote(e) {
+                const id = Number(e.currentTarget.getAttribute('data-id'));
+                const note = notes.find(n => n.id === id);
+                if (note) {
+                    noteInput.value = note.text;
+                    editingId = id;
+                    document.getElementById('saveNoteBtn').textContent = 'Update Note';
+                    noteInput.focus();
+                }
+            }
+
+            function deleteNote(e) {
+                const id = Number(e.currentTarget.getAttribute('data-id'));
+                if (confirm('Are you sure you want to delete this note?')) {
+                    notes = notes.filter(n => n.id !== id);
+                    setStorage(notesKey, notes);
+                    renderNotes();
+                }
+            }
+
+            // Initial Renders
+            renderCourses();
+            renderNotes();
+        });
+    </script>
+</body>
+
+</html>

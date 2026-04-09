@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses - EduNova</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Listing View */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .course-card img {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        /* Detail View */
+        .video-container {
+            width: 100%;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 16 / 9;
+            position: relative;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .lesson-list {
+            margin-top: 1.5rem;
+        }
+
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            background-color: var(--card-bg);
+            transition: var(--transition);
+        }
+
+        .lesson-item:hover {
+            border-color: var(--primary-color);
+        }
+
+        .lesson-item.completed {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-color: var(--success-color);
+        }
+
+        .lesson-info {
+            flex: 1;
+            margin-left: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container flex justify-between align-center" style="height: 100%;">
+            <a href="index.html" class="nav-brand">
+                <i class="fa-solid fa-graduation-cap"></i> EduNova
+            </a>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="course.html" class="nav-link" style="color: var(--primary-color);">Courses</a></li>
+
+                <li class="guest-only"><a href="login.html" class="nav-link">Login</a></li>
+                <li class="guest-only"><a href="signup.html" class="btn btn-primary" style="padding: 0.5rem 1rem;">Sign
+                        Up</a></li>
+
+                <li class="auth-only" style="display: none;"><a href="dashboard.html" class="nav-link">Dashboard</a>
+                </li>
+                <li class="auth-only" style="display: none;"><a href="#" class="nav-link logout-btn">Logout</a></li>
+                <li>
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container" style="padding: 3rem 1.5rem;">
+
+        <!-- VIEW: Listing -->
+        <div id="listingView" style="display: none;">
+            <h1 style="margin-bottom: 1.5rem;">Explore Courses</h1>
+
+            <div class="filter-bar">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search courses...">
+                <select id="categoryFilter" class="form-control">
+                    <option value="all">All Categories</option>
+                    <option value="Development">Development</option>
+                    <option value="Design">Design</option>
+                    <option value="Data Science">Data Science</option>
+                </select>
+            </div>
+
+            <div id="courseGrid" class="grid grid-3">
+                <!-- populated via js -->
+            </div>
+        </div>
+
+        <!-- VIEW: Detail -->
+        <div id="detailView" style="display: none;">
+            <a href="course.html" class="btn btn-outline" style="margin-bottom: 2rem; padding: 0.5rem 1rem;"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Courses</a>
+
+            <div class="video-container">
+                <div style="text-align: center;">
+                    <i class="fa-solid fa-play-circle"
+                        style="font-size: 4rem; color: var(--primary-color); cursor: pointer;"></i>
+                    <p style="margin-top: 1rem;">Course Intro Video</p>
+                </div>
+            </div>
+
+            <div class="detail-grid">
+                <div class="main-info">
+                    <h1 id="detailTitle" style="margin-bottom: 0.5rem;">Course Title</h1>
+                    <p id="detailInstructor" style="color: var(--text-light); margin-bottom: 1.5rem;">By Instructor Name
+                    </p>
+
+                    <h3>About this course</h3>
+                    <p id="detailDesc" style="margin-top: 0.5rem; line-height: 1.8; color: var(--text-light);"></p>
+                </div>
+
+                <div class="enrollment-sidebar card">
+                    <div class="card-body text-center">
+                        <h2 id="detailPrice" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            $0.00</h2>
+                        <button id="enrollBtn" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">Enroll
+                            Now</button>
+                        <a href="quiz.html" id="takeQuizBtn" class="btn btn-outline"
+                            style="width: 100%; display: none;">Take Course Quiz</a>
+
+                        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+                        <h3 style="text-align: left; margin-bottom: 1rem;">Course Contents</h3>
+                        <div id="lessonList" class="lesson-list">
+                            <!-- populated by js -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const courseIdParam = urlParams.get('id');
+            const allCourses = getStorage('courses') || [];
+            const user = getCurrentUser();
+
+            if (courseIdParam) {
+                // Detail Mode
+                document.getElementById('detailView').style.display = 'block';
+                const course = allCourses.find(c => c.id === parseInt(courseIdParam));
+
+                if (!course) {
+                    document.getElementById('detailView').innerHTML = '<h2>Course not found</h2>';
+                    return;
+                }
+
+                renderDetail(course, user);
+            } else {
+                // Listing Mode
+                document.getElementById('listingView').style.display = 'block';
+                renderListing(allCourses);
+            }
+        });
+
+        // --- Listing Logic ---
+        function renderListing(courses) {
+            const grid = document.getElementById('courseGrid');
+            const searchInput = document.getElementById('searchInput');
+            const categoryFilter = document.getElementById('categoryFilter');
+
+            const draw = (data) => {
+                grid.innerHTML = '';
+                if (data.length === 0) {
+                    grid.innerHTML = '<p>No courses found matching your criteria.</p>';
+                    return;
+                }
+                data.forEach(course => {
+                    const card = document.createElement('div');
+                    card.className = 'card course-card animate-fade-in';
+                    card.innerHTML = `
+            <img src="${course.image}" alt="${course.title}">
+            <div class="card-body">
+              <span style="font-size: 0.8rem; color: var(--primary-color); font-weight: 600;">${course.category}</span>
+              <h3 style="font-size: 1.2rem; margin: 0.5rem 0;">${course.title}</h3>
+              <p style="color: var(--text-light); font-size: 0.9rem;">By ${course.instructor}</p>
+              
+              <div class="course-meta">
+                <span><i class="fa-solid fa-star" style="color: #FFD700;"></i> ${course.rating}</span>
+                <span>${course.price}</span>
+              </div>
+              
+              <a href="course.html?id=${course.id}" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">View Details</a>
+            </div>
+          `;
+                    grid.appendChild(card);
+                });
+            };
+
+            draw(courses);
+
+            const filterLogic = () => {
+                const query = searchInput.value.toLowerCase();
+                const cat = categoryFilter.value;
+                const filtered = courses.filter(c => {
+                    const matchQuery = c.title.toLowerCase().includes(query) || c.instructor.toLowerCase().includes(query);
+                    const matchCat = cat === 'all' || c.category === cat;
+                    return matchQuery && matchCat;
+                });
+                draw(filtered);
+            };
+
+            searchInput.addEventListener('input', filterLogic);
+            categoryFilter.addEventListener('change', filterLogic);
+        }
+
+        // --- Detail Logic ---
+        function renderDetail(course, user) {
+            document.getElementById('detailTitle').textContent = course.title;
+            document.getElementById('detailInstructor').textContent = `By ${course.instructor}`;
+            document.getElementById('detailDesc').textContent = course.description;
+            document.getElementById('detailPrice').textContent = course.price;
+
+            const enrollBtn = document.getElementById('enrollBtn');
+            const takeQuizBtn = document.getElementById('takeQuizBtn');
+            const lessonList = document.getElementById('lessonList');
+
+            let isEnrolled = false;
+            let progressData = { completedLessons: [] };
+
+            if (user) {
+                const enrollmentsKey = `enrollments_${user.id}`;
+                let enrollments = getStorage(enrollmentsKey) || [];
+                isEnrolled = enrollments.includes(course.id);
+
+                if (isEnrolled) {
+                    enrollBtn.textContent = 'Enrolled';
+                    enrollBtn.classList.replace('btn-primary', 'btn-outline');
+                    enrollBtn.disabled = true;
+                    // setup quiz link based on course id
+                    takeQuizBtn.style.display = 'block';
+                    takeQuizBtn.href = `quiz.html?courseId=${course.id}`;
+
+                    const progKey = `progress_${user.id}_${course.id}`;
+                    progressData = getStorage(progKey) || { completedLessons: [] };
+                } else {
+                    enrollBtn.onclick = () => {
+                        enrollments.push(course.id);
+                        setStorage(enrollmentsKey, enrollments);
+                        window.location.reload();
+                    };
+                }
+            } else {
+                enrollBtn.onclick = () => window.location.href = 'login.html';
+            }
+
+            // Render Lessons
+            lessonList.innerHTML = '';
+            course.lessons.forEach(lesson => {
+                const isCompleted = progressData.completedLessons.includes(lesson.id);
+
+                const div = document.createElement('div');
+                div.className = `lesson-item ${isCompleted ? 'completed' : ''}`;
+
+                let checkboxHtml = '';
+                if (isEnrolled) {
+                    checkboxHtml = `<input type="checkbox" class="lesson-check" data-id="${lesson.id}" ${isCompleted ? 'checked' : ''}>`;
+                }
+
+                div.innerHTML = `
+          ${checkboxHtml}
+          <div class="lesson-info">
+            <h4 style="margin: 0; font-size: 0.95rem;">${lesson.title}</h4>
+            <span style="font-size: 0.8rem; color: var(--text-light);"><i class="fa-regular fa-clock"></i> ${lesson.duration}</span>
+          </div>
+        `;
+                lessonList.appendChild(div);
+            });
+
+            // Handle checkboxes
+            if (isEnrolled) {
+                document.querySelectorAll('.lesson-check').forEach(chk => {
+                    chk.addEventListener('change', (e) => {
+                        const lessonId = parseInt(e.target.getAttribute('data-id'));
+                        const progKey = `progress_${user.id}_${course.id}`;
+                        let currentProgress = getStorage(progKey) || { completedLessons: [] };
+
+                        if (e.target.checked) {
+                            if (!currentProgress.completedLessons.includes(lessonId)) {
+                                currentProgress.completedLessons.push(lessonId);
+                            }
+                            e.target.closest('.lesson-item').classList.add('completed');
+                        } else {
+                            currentProgress.completedLessons = currentProgress.completedLessons.filter(id => id !== lessonId);
+                            e.target.closest('.lesson-item').classList.remove('completed');
+                        }
+                        setStorage(progKey, currentProgress);
+                    });
+                });
+            }
+        }
+    </script>
+</body>
+
+</html>

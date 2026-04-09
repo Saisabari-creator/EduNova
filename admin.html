@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - EduNova</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .course-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .admin-course-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            background-color: var(--card-bg);
+        }
+
+        .admin-course-item img {
+            width: 60px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 1rem;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container flex justify-between align-center" style="height: 100%;">
+            <a href="index.html" class="nav-brand">
+                <i class="fa-solid fa-user-shield"></i> EduNova Admin
+            </a>
+
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html" class="nav-link">Home View</a></li>
+                <li class="auth-only"><a href="#" class="nav-link logout-btn">Logout</a></li>
+                <li>
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container" style="padding: 3rem 1.5rem;">
+        <h1 style="margin-bottom: 0.5rem;">Course Management</h1>
+        <p style="color: var(--text-light); margin-bottom: 2rem;">Add new courses or delete existing ones.</p>
+
+        <div class="admin-grid">
+            <!-- Add Course Form -->
+            <div class="card animate-fade-in" style="align-self: start;">
+                <div class="card-body">
+                    <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-plus-circle"></i> Add New Course</h2>
+                    <form id="addCourseForm">
+                        <div class="form-group">
+                            <label class="form-label" for="title">Course Title</label>
+                            <input type="text" id="title" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="category">Category</label>
+                            <select id="category" class="form-control" required>
+                                <option value="Development">Development</option>
+                                <option value="Design">Design</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="Business">Business</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="instructor">Instructor</label>
+                            <input type="text" id="instructor" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="price">Price (e.g., $49.99)</label>
+                            <input type="text" id="price" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="image">Image URL</label>
+                            <input type="url" id="image" class="form-control" placeholder="https://..." required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="desc">Description</label>
+                            <textarea id="desc" class="form-control" rows="3" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Publish Course</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Course List -->
+            <div class="course-list animate-fade-in" style="animation-delay: 0.2s;">
+                <h2 style="margin-bottom: 1.5rem;"><i class="fa-solid fa-list"></i> Existing Courses</h2>
+                <div id="adminCourseList">
+                    <!-- populated by js -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Must be admin
+            checkAuth(true);
+            const user = getCurrentUser();
+            if (user.role !== 'admin') {
+                alert("Access denied. Admin only.");
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            const listContainer = document.getElementById('adminCourseList');
+            const addForm = document.getElementById('addCourseForm');
+            let courses = getStorage('courses') || [];
+
+            function renderList() {
+                listContainer.innerHTML = '';
+                if (courses.length === 0) {
+                    listContainer.innerHTML = '<p style="color: var(--text-light);">No courses available.</p>';
+                    return;
+                }
+
+                courses.forEach(course => {
+                    const div = document.createElement('div');
+                    div.className = 'admin-course-item';
+                    div.innerHTML = `
+            <div style="display: flex; align-items: center;">
+              <img src="${course.image}" alt="${course.title}">
+              <div>
+                <h4 style="margin: 0;">${course.title}</h4>
+                <span style="font-size: 0.8rem; color: var(--text-light);">${course.category} | ${course.price}</span>
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm del-course-btn" data-id="${course.id}" style="color: var(--danger-color); border-color: var(--danger-color);">
+              <i class="fa-solid fa-trash"></i> Delete
+            </button>
+          `;
+                    listContainer.appendChild(div);
+                });
+
+                // Attach listeners
+                document.querySelectorAll('.del-course-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = Number(e.currentTarget.getAttribute('data-id'));
+                        if (confirm('Are you sure you want to delete this course?')) {
+                            courses = courses.filter(c => c.id !== id);
+                            setStorage('courses', courses);
+                            renderList();
+                        }
+                    });
+                });
+            }
+
+            renderList();
+
+            addForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const newCourse = {
+                    id: Date.now(),
+                    title: document.getElementById('title').value,
+                    category: document.getElementById('category').value,
+                    instructor: document.getElementById('instructor').value,
+                    price: document.getElementById('price').value,
+                    image: document.getElementById('image').value,
+                    description: document.getElementById('desc').value,
+                    rating: 0,
+                    students: 0,
+                    lessons: [
+                        { id: Date.now() + 1, title: "Introduction", duration: "10:00" },
+                        { id: Date.now() + 2, title: "Getting Started", duration: "25:00" }
+                    ]
+                };
+
+                courses.push(newCourse);
+                setStorage('courses', courses);
+                addForm.reset();
+                renderList();
+
+                alert("Course added successfully!");
+            });
+        });
+    </script>
+</body>
+
+</html>
